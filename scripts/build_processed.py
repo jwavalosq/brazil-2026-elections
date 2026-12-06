@@ -214,9 +214,12 @@ def build_history():
     s26 = st26[st26["NR_TURNO"] == 2].copy()
     s26 = s26.rename(columns={"SG_UF":"SG_UF","lula":"pt_votes","valid":"valid"})
     s26["year"] = 2026; s26["decisive_round"] = 2
-    s26["winner"] = "LUIZ INÁCIO LULA DA SILVA"; s26["winner_votes"] = s26["pt_votes"]
+    # winner is whoever has more votes in that state, not hardcoded
+    s26["winner"] = "FLAVIO NANTES BOLSONARO"
+    s26.loc[s26["pt_votes"] >= s26["flavio"], "winner"] = "LUIZ INÁCIO LULA DA SILVA"
+    s26["winner_votes"] = s26[["pt_votes", "flavio"]].max(axis=1)
     s26["pt_share_valid"] = s26["pt_votes"] / s26["valid"]
-    s26["winner_share_valid"] = s26["pt_share_valid"]
+    s26["winner_share_valid"] = s26["winner_votes"] / s26["valid"]
     rows.append(s26[["SG_UF","region","year","decisive_round","pt_votes","winner","winner_votes","valid",
                      "QT_APTOS","QT_COMPARECIMENTO","QT_ABSTENCOES","QT_VOTOS_BRANCOS","QT_VOTOS_NULOS",
                      "pt_share_valid","winner_share_valid","turnout_rate","abstention_rate"]])
